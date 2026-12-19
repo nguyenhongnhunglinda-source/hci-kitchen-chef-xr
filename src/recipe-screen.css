@@ -1,0 +1,97 @@
+/* Keyboard-accessible controls mirror the XR panel without covering the kitchen. */
+.recipe-accessible {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  z-index: 20;
+}
+.recipe-accessible:focus-within {
+  left: 16px;
+  top: 16px;
+  max-width: calc(100vw - 32px);
+  padding: 12px;
+  background: rgba(250, 251, 255, 0.94);
+  backdrop-filter: blur(20px);
+  border-radius: 20px;
+  box-shadow: 0 8px 32px rgba(20, 30, 50, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+}
+.recipe-accessible button {
+  margin: 4px;
+  padding: 10px 15px;
+  font:
+    500 16px Helvetica,
+    Arial,
+    sans-serif;
+  background: #fff;
+  color: #0066cc;
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.recipe-accessible button:focus-visible {
+  outline: 3px solid #007aff;
+  outline-offset: 3px;
+}
+
+.recipe-input-dialog {
+  width: min(460px, calc(100vw - 64px));
+  padding: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 28px;
+  background: rgba(248, 250, 255, 0.96);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(24px);
+  font:
+    16px Helvetica,
+    Arial,
+    sans-serif;
+  color: #1d1d1f;
+}
+.recipe-input-dialog::backdrop {
+  background: rgba(20, 25, 35, 0.28);
+  backdrop-filter: blur(4px);
+}
+.recipe-input-dialog label {
+  display: block;
+  font-size: 24px;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+.recipe-input-dialog textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 16px;
+  resize: vertical;
+  border: 1px solid #d2d2d7;
+  border-radius: 14px;
+  font: inherit;
+  background: #fff;
+}
+.recipe-input-dialog textarea:focus {
+  outline: 3px solid rgba(0, 122, 255, 0.35);
+  border-color: #007aff;
+}
+.recipe-input-dialog form > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+}
+.recipe-input-dialog button {
+  border: 0;
+  border-radius: 12px;
+  padding: 12px 18px;
+  font:
+    500 16px Helvetica,
+    Arial,
+    sans-serif;
+  background: #e8edf5;
+  color: #1d1d1f;
+  cursor: pointer;
+}
+.recipe-input-dialog button[type='submit'] {
+  background: #007aff;
+  color: #fff;
+}
