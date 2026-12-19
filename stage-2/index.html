@@ -171,15 +171,6 @@
         position="0 1.2 -0.7"
 
       >
-        <!-- invisible hit box: the thing the ray can hit -->
-        <a-box
-          class="interactive"
-          width="0.3"
-          height="0.32"
-          depth="0.24"
-          position="0 0.16 0"
-          material="opacity: 0; transparent: true; depthWrite: false"
-        ></a-box>
 
         <a-cylinder radius="0.12" height="0.1" position="0 0.1 0" color="#c9ced6"></a-cylinder>
         
@@ -198,6 +189,14 @@
           rotation="90 0 0"
           color="#3a3f48"
         ></a-torus>
+
+
+        <a-cylinder
+          radius="0.105"
+          height="0.005"
+          position="0 0.1525 0"
+          material="color: #4da3ff; opacity: 0.85; transparent: true"
+></a-cylinder>
         
       </a-entity>
 
@@ -215,7 +214,7 @@
       </a-entity>
 
 
-      <a-entity data-item="zwiebel" position="-0.3 0.95 -1.15">
+      <a-entity data-item="zwiebel" position="-0.4 0.95 -1.15">
         <a-sphere radius="0.045" scale="1 0.8 1" position="0 0.036 0" color="#d9a066"></a-sphere>
         <a-cone radius-bottom="0.01" radius-top="0" height="0.03" position="0 0.085 0" color="#b98350"></a-cone>
         <a-sphere radius="0.045" scale="1 0.8 1" position="0.1 0.036 0.03" color="#d9a066"></a-sphere>
@@ -223,7 +222,7 @@
       </a-entity>
 
 
-      <a-entity data-item="knoblauch" position="-0.3 0.95 -1">
+      <a-entity data-item="knoblauch" position="-0.5 0.95 -1">
         <a-sphere radius="0.03" scale="1 0.85 1" position="0 0.026 0" color="#f3ecdc"></a-sphere>
         <a-cone radius-bottom="0.007" radius-top="0" height="0.022" position="0 0.062 0" color="#e2d6bd"></a-cone>
         <a-sphere radius="0.03" scale="1 0.85 1" position="0.07 0.026 -0.02" color="#f3ecdc"></a-sphere>
