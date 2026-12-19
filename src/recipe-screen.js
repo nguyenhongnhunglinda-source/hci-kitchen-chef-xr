@@ -1,3 +1,4 @@
+// AI-Assisted 
 import 'aframe';
 import { formatIngredient } from './utils/recipe-quantities.js';
 

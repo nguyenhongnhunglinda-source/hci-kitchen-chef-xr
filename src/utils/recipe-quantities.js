@@ -1,4 +1,4 @@
-// Recipe quantities are defined for two people; seasoning without an amount stays unchanged.
+// AI-Assisted
 export function formatIngredient(ingredient, servings, baseServings = 2) {
   if (typeof ingredient === 'string') {
     const match = ingredient.match(/^(\d+(?:[.,]\d+)?)\s+(.+)$/);
