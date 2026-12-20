@@ -9,7 +9,7 @@ The application offers particular value when ingredients are missing. In such ca
 This repository is a fork of the course starter project
 https://github.com/HCI-TUB/hci-intro-a-frame. The base kitchen scene was taken from it.
 Additional kitchen objects were added by us.
-The recipe display was generated with AI (OpenAI Codex, plus later additions by Claude). We specified the requirements and design, reviewed the results, and iterated on them.
+An initial recipe display was created manually, then adjusted and given a more modern design with Codex. (OpenAI Codex, plus later additions by Claude). We specified the requirements and design, reviewed the results, and iterated on them.
 
 ## Use of AI
 We used OpenAI Codex and Claude (Anthropic) for parts of the code.
