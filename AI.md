@@ -6,7 +6,7 @@ This file documents the use of AI in the prototype.
 
 | Tool | Use in the Project |
 | --- | --- |
-| OpenAI Codex December 2026| Assistance with implementing the recipe display and refining its design. An initial recipe display was created manually, then adjusted and given a more modern design with Codex. Codex also added `recipe-quantities.js` to implement the recipe quantity adjustment logic. |
+| OpenAI Codex (version unknown) December 2026| Assistance with implementing the recipe display and refining its design. An initial recipe display was created manually, then adjusted and given a more modern design with Codex. Codex also added `recipe-quantities.js` to implement the recipe quantity adjustment logic. |
 | Claude Sonnet 5.5 (Anthropic) December 2026| Added the voice command simulation, the translation of the interface to English (we accidentally implemented the interface in German), and GitHub guidance |
 | A-Frame / Three.js | Rendering the existing 3D kitchen and the recipe display attached to the camera. |
 | HTML / CSS | Styling the display, controls, and input dialogs. |
@@ -26,9 +26,24 @@ This file documents the use of AI in the prototype.
 
 The base kitchen scene come from the provided course project (this repository is a fork of hci-intro-a-frame). Additional kitchen objects were designed and added by us. 
 
+## Our approach to building the prototype with AI
+
+**Overall workflow**
+1. We defined the concept and core interaction ourselves (persona, hands-free cooking, alternatives for missing ingredients).
+2. We built a first version of the recipe display manually. We then refined its design and added input handling and quantity logic with OpenAI Codex.
+3. We used Claude for the voice-command simulation, the alternatives screen with green marking, the English translation.
+
+**Scope of our prompts**
+- Short, task-focused requests, e.g. "show alternatives for olive oil two seconds after the voice command" or "mark ingredients we have at home in green".
+- We pasted our code into the chat and asked for exact places to change.
+
+**Problems we ran into and how we solved them**
+- The interface was first implemented in German -> we had it translated to English.
+- Merge conflicts between our two branches; we resolved them manually.
+  
 ## What we changed, tested, and checked ourselves
 - We tested the full flow in the browser: home screen, recipe selection, step navigation, the simulated voice command, marking an alternative, selecting an alternative and the updated step text.
-- We reviewed all English texts ourselves.
+- We reviewed all the English texts ourselves.
 
 ## Source Code Labeling
 
