@@ -6,43 +6,43 @@ import { formatIngredient } from './utils/recipe-quantities.js';
 const scene = document.querySelector('a-scene');
 const recipes = [
   {
-    name: 'Pasta mit Tomatensauce',
-    time: '20 Min.',
+    name: 'Pasta with tomato sauce',
+    time: '20 min',
     ingredients: [
-      { amount: 200, unit: 'g', name: 'Pasta' },
-      { amount: 400, unit: 'g', name: 'Tomaten' },
-      { amount: 1, name: 'Zwiebel', plural: 'Zwiebeln' },
-      { amount: 1, name: 'Knoblauchzehe', plural: 'Knoblauchzehen' },
-      { amount: 2, unit: 'EL', name: 'Olivenöl' },
-      { name: 'Salz & Pfeffer nach Geschmack' },
+      { amount: 200, unit: 'g', name: 'pasta' },
+      { amount: 400, unit: 'g', name: 'tomatoes' },
+      { amount: 1, name: 'onion', plural: 'onions' },
+      { amount: 1, name: 'garlic clove', plural: 'garlic cloves' },
+      { amount: 2, unit: 'tbsp', name: 'olive oil' },
+      { name: 'Salt & pepper' },
     ],
     steps: [
-      'Wasser in einem Topf zum Kochen bringen und salzen.',
-      'Zwiebel und Knoblauch schälen und fein würfeln.',
-      'Olivenöl erhitzen. Zwiebel und Knoblauch darin andünsten.',
-      'Tomaten dazugeben und die Sauce 10 Minuten köcheln lassen.',
-      'Pasta nach Packungsangabe kochen und abgießen.',
-      'Pasta mit der Sauce mischen. Mit Salz und Pfeffer abschmecken.',
+      'Bring water to a boil in a pot and add salt.',
+      'Peel and finely dice the onion and garlic clove.',
+      'Heat the olive oil. Sauté the onion and garlic in it.',
+      'Add the tomatoes and let the sauce simmer for 10 minutes.',
+      'Cook the pasta according to the package and drain.',
+      'Mix the pasta with the sauce. Season with salt and pepper.',
     ],
   },
   {
-    name: 'Gemüsepfanne',
-    time: '25 Min.',
+    name: 'Vegetable stir-fry',
+    time: '25 min',
     ingredients: [
-      { amount: 1, name: 'Zucchini' },
-      { amount: 2, name: 'Paprika' },
-      { amount: 2, name: 'Karotte', plural: 'Karotten' },
-      { amount: 1, name: 'Zwiebel', plural: 'Zwiebeln' },
-      { amount: 2, unit: 'EL', name: 'Olivenöl' },
-      { name: 'Salz & Pfeffer nach Geschmack' },
+      { amount: 1, name: 'zucchini', plural: 'zucchinis' },
+      { amount: 2, name: 'bell peppers' },
+      { amount: 2, name: 'carrot', plural: 'carrots' },
+      { amount: 1, name: 'onion', plural: 'onions' },
+      { amount: 2, unit: 'tbsp', name: 'olive oil' },
+      { name: 'Salt & pepper' },
     ],
     steps: [
-      'Gemüse waschen und in kleine Stücke schneiden.',
-      'Zwiebel schälen und fein würfeln.',
-      'Öl in einer Pfanne erhitzen und die Zwiebel andünsten.',
-      'Karotten und Paprika dazugeben und 5 Minuten anbraten.',
-      'Zucchini dazugeben und weitere 5 Minuten garen.',
-      'Mit Salz und Pfeffer abschmecken und servieren.',
+      'Wash the vegetables and cut them into small pieces.',
+      'Peel and finely dice the onion.',
+      'Heat the olive oil in a pan and sauté the onion.',
+      'Add the carrots and bell peppers and fry for 5 minutes.',
+      'Add the zucchini and cook for another 5 minutes.',
+      'Season with salt and pepper and serve.',
     ],
   },
 ];
@@ -60,6 +60,9 @@ AFRAME.registerComponent('recipe-screen', {
     this.step = 0;
     this.ingredientsOpen = false;
     this.missing = null;
+    this.heard = '';
+    this.oilDone = false;
+    this.voiceTimer = null;
     this.substitutions = {};
     this.canvas = document.createElement('canvas');
     this.canvas.width = 1400;
@@ -80,18 +83,18 @@ AFRAME.registerComponent('recipe-screen', {
     this.mesh.renderOrder = 1000;
     this.el.setObject3D('screen', this.mesh);
     this.el.setAttribute('position', '0 0 -1');
-    this.el.setAttribute('aria-label', 'Kitchen-Chef XR Rezeptanzeige');
+    this.el.setAttribute('aria-label', 'Kitchen-Chef XR recipe display');
     this.buttons = [];
     this.description = document.createElement('section');
     this.description.className = 'recipe-accessible';
-    this.description.setAttribute('aria-label', 'Rezeptsteuerung');
+    this.description.setAttribute('aria-label', 'Recipe controls');
     document.body.appendChild(this.description);
     this.inputDialog = document.createElement('dialog');
     this.inputDialog.className = 'recipe-input-dialog';
     this.inputDialog.innerHTML = `<form method="dialog">
       <label for="recipe-query"></label>
       <textarea id="recipe-query" maxlength="250"></textarea>
-      <div><button type="button" data-cancel>Abbrechen</button><button type="submit">Übernehmen</button></div>
+      <div><button type="button" data-cancel>Cancel</button><button type="submit">Apply</button></div>
     </form>`;
     document.body.appendChild(this.inputDialog);
     this.inputDialog
@@ -166,12 +169,12 @@ AFRAME.registerComponent('recipe-screen', {
     }
     if (line) c.fillText(line, x, y);
   },
-  button(label, x, y, w, h, action, accessibleLabel = label) {
+  button(label, x, y, w, h, action, accessibleLabel = label, fill = null) {
     const primary =
-      /^(Weiter|Fertig|Kochen starten|Auswählen|Rezepte ansehen|Weitere Rezepte|Rezept erstellen|Rezept suchen|Neues Rezept suchen)/.test(
+      /^(Next|Done|Start cooking|Select|View recipes|More recipes|Create recipe|Search recipe|Search for a new recipe)/.test(
         label,
       );
-    this.box(x, y, w, h, primary ? '#007aff' : 'rgba(255,255,255,.83)');
+    this.box(x, y, w, h, fill || (primary ? '#007aff' : 'rgba(255,255,255,.83)'));
     const fontSize = w <= 54 ? 27 : 22;
     this.ctx.font = `500 ${fontSize}px Helvetica, Arial, sans-serif`;
     const labelX = x + (w - this.ctx.measureText(label).width) / 2;
@@ -231,7 +234,7 @@ AFRAME.registerComponent('recipe-screen', {
       () => {
         this.hidden = !this.hidden;
       },
-      this.hidden ? 'Anzeige einblenden' : 'Anzeige ausblenden',
+      this.hidden ? 'Show display' : 'Hide display',
     );
     this.description.lastElementChild.setAttribute('aria-expanded', String(!this.hidden));
     const c = this.ctx;
@@ -266,12 +269,12 @@ AFRAME.registerComponent('recipe-screen', {
   editField(field) {
     this.editingField = field;
     this.inputDialog.querySelector('label').textContent =
-      field === 'pantryText' ? 'Vorhandene Zutaten angeben' : 'Rezept suchen';
+      field === 'pantryText' ? 'Enter available ingredients' : 'Search for a recipe';
     const input = this.inputDialog.querySelector('textarea');
     input.value = this[field];
     input.rows = field === 'pantryText' ? 4 : 2;
     input.placeholder =
-      field === 'pantryText' ? 'z. B. Pasta, Tomaten, Zwiebel' : 'z. B. Pasta oder Gemüsepfanne';
+      field === 'pantryText' ? 'e.g. pasta, tomatoes, onion' : 'e.g. pasta or vegetable stir-fry';
     this.walker = scene.querySelector('[wasd-controls]');
     this.walkingEnabled = this.walker?.getAttribute('wasd-controls').enabled ?? true;
     this.walker?.setAttribute('wasd-controls', 'enabled', false);
@@ -281,14 +284,14 @@ AFRAME.registerComponent('recipe-screen', {
   searchRecipes(byIngredients) {
     const normalize = (value) =>
       value
-        .toLocaleLowerCase('de-DE')
+        .toLocaleLowerCase('en-US')
         .normalize('NFD')
         .replace(/\p{Diacritic}/gu, '');
     const query = normalize(byIngredients ? this.pantryText : this.searchText).trim();
     if (!query) {
       this.discoveryMessage = byIngredients
-        ? 'Bitte gib zuerst deine vorhandenen Zutaten an.'
-        : 'Bitte gib einen Rezeptnamen ein.';
+        ? 'Please enter the ingredients you have first.'
+        : 'Please enter a recipe name.';
       return;
     }
     this.discoveryMessage = '';
@@ -310,8 +313,8 @@ AFRAME.registerComponent('recipe-screen', {
       .sort((a, b) => b.score - a.score)
       .map((result) => result.index);
     this.resultMessage = byIngredients
-      ? 'Vorschläge aus deiner Sammlung. Prüfe die vollständige Zutatenliste.'
-      : `Suchergebnisse für „${this.searchText}“`;
+      ? 'Suggestions from your collection. Check the full ingredient list.'
+      : `Search results for “${this.searchText}”`;
     this.go('results');
   },
   inputField(field, x, y, w, placeholder, accessibleLabel) {
@@ -324,6 +327,7 @@ AFRAME.registerComponent('recipe-screen', {
     this.recipeIndex = index;
     this.step = 0;
     this.substitutions = {};
+    this.oilDone = false;
     this.ingredientsOpen = false;
     this.go('ingredients');
   },
@@ -333,7 +337,7 @@ AFRAME.registerComponent('recipe-screen', {
   servingControls(x, y) {
     this.box(x, y, 330, 54);
     this.text(
-      `${this.servings} ${this.servings === 1 ? 'Person' : 'Personen'}`,
+      `${this.servings} ${this.servings === 1 ? 'person' : 'people'}`,
       x + 85,
       y + 35,
       22,
@@ -347,7 +351,7 @@ AFRAME.registerComponent('recipe-screen', {
       () => {
         this.servings = Math.max(1, this.servings - 1);
       },
-      'Eine Person weniger',
+      'One person fewer',
     );
     this.button(
       '+',
@@ -358,8 +362,19 @@ AFRAME.registerComponent('recipe-screen', {
       () => {
         this.servings = Math.min(20, this.servings + 1);
       },
-      'Eine Person mehr',
+      'One person more',
     );
+  },
+  stepText(recipe) {
+    let text = recipe.steps[this.step];
+    recipe.ingredients.forEach((ingredient, i) => {
+      const alternative = this.substitutions[i];
+      if (!alternative) return;
+      // "2 tbsp canola oil" -> "canola oil"
+      const name = alternative.replace(/^[\d½¼.,]+\s*(?:g|tbsp|tsp)?\s*/, '');
+      text = text.replaceAll(ingredient.name, name);
+    });
+    return text;
   },
   go(view) {
     this.view = view;
@@ -383,7 +398,7 @@ AFRAME.registerComponent('recipe-screen', {
       this.text(recipe.name, 55, 35, 25, 480, '#1d1d1f', '600');
       this.box(35, 65, 1330, 130);
       this.text(
-        `SCHRITT ${this.step + 1} VON ${recipe.steps.length}`,
+        `STEP ${this.step + 1} OF ${recipe.steps.length}`,
         63,
         105,
         18,
@@ -391,7 +406,7 @@ AFRAME.registerComponent('recipe-screen', {
         '#0066cc',
         '600',
       );
-      this.text(recipe.steps[this.step], 63, 151, 27, 1270, '#1d1d1f', '500');
+      this.text(this.stepText(recipe), 63, 151, 27, 1270, '#1d1d1f', '500');
       c.fillStyle = 'rgba(0,122,255,.12)';
       c.beginPath();
       c.roundRect(1160, 93, 175, 6, 3);
@@ -402,7 +417,7 @@ AFRAME.registerComponent('recipe-screen', {
       c.fill();
       this.servingControls(35, 220);
       this.button(
-        this.ingredientsOpen ? 'Zutaten ausblenden  −' : 'Zutaten anzeigen  +',
+        this.ingredientsOpen ? 'Hide ingredients  −' : 'Show ingredients  +',
         35,
         294,
         330,
@@ -418,12 +433,12 @@ AFRAME.registerComponent('recipe-screen', {
         );
       }
       const navY = this.ingredientsOpen ? 644 : 374;
-      this.button('← Zurück', 35, navY, 155, 58, () => {
+      this.button('← Back', 35, navY, 155, 58, () => {
         if (this.step > 0) this.step--;
         else this.go('ingredients');
       });
       this.button(
-        this.step === recipe.steps.length - 1 ? 'Fertig ✓' : 'Weiter →',
+        this.step === recipe.steps.length - 1 ? 'Done ✓' : 'Next →',
         210,
         navY,
         155,
@@ -433,29 +448,47 @@ AFRAME.registerComponent('recipe-screen', {
           else this.go('done');
         },
       );
-      this.button('Rezepte', 35, navY + 78, 330, 52, () => this.go('food'));
+      this.button('Recipes', 35, navY + 78, 330, 52, () => this.go('food'));
+
+      // Simulated voice command in step 3: after 2 s the alternatives appear
+      const oil = recipe.ingredients.findIndex((item) => /olive oil/i.test(item.name));
+      const wantsOil = this.step === 2 && oil >= 0 && !this.oilDone && !this.substitutions[oil];
+      if (wantsOil) {
+        this.box(400, 737, 600, 62, 'rgba(255,255,255,.92)');
+        this.text('“I dont have any olive oil”', 430, 776, 24, undefined, '#1d1d1f', '500');
+        if (!this.voiceTimer) {
+          this.voiceTimer = setTimeout(() => {
+            this.voiceTimer = null;
+            if (this.view !== 'cooking' || this.step !== 2) return;
+            this.oilDone = true;
+            this.missing = oil;
+            this.go('alternatives');
+            this.draw();
+          }, 2000);
+        }
+      }
     } else if (this.view === 'welcome') {
       this.box(310, 170, 780, 470);
-      this.text('Willkommen!', 510, 270, 46);
-      this.text('Was möchtest du heute kochen?', 425, 355, 30);
-      this.button('Rezepte ansehen →', 500, 440, 390, 75, () => this.go('food'));
+      this.text('Welcome!', 510, 270, 46);
+      this.text('What would you like to cook today?', 425, 355, 30);
+      this.button('View recipes →', 500, 440, 390, 75, () => this.go('food'));
     } else if (this.view === 'food') {
-      this.text('Was möchtest du kochen?', 400, 140, 38);
+      this.text('What would you like to cook?', 400, 140, 38);
       recipes.forEach((r, i) => {
         const x = 100 + i * 410;
         this.box(x, 205, 380, 430);
         this.text(r.name, x + 25, 265, 26, 330);
         this.drawDish(x + 190, 400, i);
         this.text(
-          `${r.time}  ·  ${this.servings} ${this.servings === 1 ? 'Person' : 'Personen'}`,
+          `${r.time}  ·  ${this.servings} ${this.servings === 1 ? 'person' : 'people'}`,
           x + 35,
           530,
           21,
         );
-        this.button('Auswählen →', x + 35, 555, 310, 60, () => this.selectRecipe(i));
+        this.button('Select →', x + 35, 555, 310, 60, () => this.selectRecipe(i));
       });
       this.box(920, 205, 380, 430);
-      this.text('Neues Rezept suchen', 945, 265, 26, 330);
+      this.text('Search for a new recipe', 945, 265, 26, 330);
       c.fillStyle = 'rgba(0,122,255,.1)';
       c.beginPath();
       c.arc(1110, 395, 62, 0, Math.PI * 2);
@@ -469,48 +502,48 @@ AFRAME.registerComponent('recipe-screen', {
       c.moveTo(1110, 373);
       c.lineTo(1110, 417);
       c.stroke();
-      this.text('Mit Zutaten oder Rezeptnamen', 955, 530, 20, 310, '#6e6e73');
-      this.button('Neues Rezept suchen', 955, 555, 310, 60, () => this.go('discover'));
+      this.text('With ingredients or recipe names', 955, 530, 20, 310, '#6e6e73');
+      this.button('Search for a new recipe', 955, 555, 310, 60, () => this.go('discover'));
       this.button('← Start', 35, 737, 170, 62, () => this.go('welcome'));
     } else if (this.view === 'discover') {
-      this.text('Ein neues Rezept finden', 400, 130, 38);
+      this.text('Find a new recipe', 400, 130, 38);
       this.box(125, 185, 550, 430);
-      this.text('Vorhandene Zutaten angeben', 155, 244, 28, 490);
-      this.text('Was hast du gerade in deiner Küche?', 155, 282, 21, 490, '#6e6e73');
+      this.text('Enter available ingredients', 155, 244, 28, 490);
+      this.text('What do you have in your kitchen right now?', 155, 282, 21, 490, '#6e6e73');
       this.inputField(
         'pantryText',
         155,
         315,
         490,
-        'z. B. Pasta, Tomaten, Zwiebel',
-        'Vorhandene Zutaten angeben',
+        'e.g. pasta, tomatoes, onion',
+        'Enter available ingredients',
       );
-      this.text('Zutaten mit Kommas trennen', 175, 430, 19, 450, '#6e6e73');
-      this.button('Rezept erstellen', 155, 515, 490, 62, () => this.searchRecipes(true));
+      this.text('Separate ingredients with commas', 175, 430, 19, 450, '#6e6e73');
+      this.button('Create recipe', 155, 515, 490, 62, () => this.searchRecipes(true));
       this.box(725, 185, 550, 430);
-      this.text('Rezept suchen', 755, 244, 28);
-      this.text('Du weißt schon, worauf du Lust hast?', 755, 282, 21, 490, '#6e6e73');
-      this.inputField('searchText', 755, 315, 490, 'Rezeptnamen eingeben', 'Rezeptnamen eingeben');
-      this.text('Rezepte in deiner Sammlung finden', 775, 430, 19, 450, '#6e6e73');
+      this.text('Search recipe', 755, 244, 28);
+      this.text('Already know what you feel like?', 755, 282, 21, 490, '#6e6e73');
+      this.inputField('searchText', 755, 315, 490, 'Enter a recipe name', 'Enter a recipe name');
+      this.text('Find recipes in your collection', 775, 430, 19, 450, '#6e6e73');
       this.button(
-        'Rezept suchen',
+        'Search recipe',
         755,
         515,
         490,
         62,
         () => this.searchRecipes(false),
-        'Nach Rezept suchen',
+        'Search by recipe name',
       );
       if (this.discoveryMessage) this.text(this.discoveryMessage, 155, 670, 23, 1090, '#b34b00');
-      this.button('← Zurück', 35, 737, 190, 62, () => this.go('food'));
+      this.button('← Back', 35, 737, 190, 62, () => this.go('food'));
     } else if (this.view === 'results') {
-      this.text('Deine Rezeptvorschläge', 400, 130, 38);
+      this.text('Your recipe suggestions', 400, 130, 38);
       this.text(this.resultMessage, 185, 182, 22, 1070, '#1d1d1f');
       if (!this.resultIndices.length) {
         this.box(250, 255, 900, 260);
-        this.text('Noch kein passendes Rezept', 290, 330, 32);
+        this.text('No matching recipe yet', 290, 330, 32);
         this.text(
-          'In deiner Sammlung wurde nichts gefunden. Probiere einen anderen Namen oder andere Zutaten.',
+          'Nothing found in your collection. Try another name or other ingredients.',
           290,
           390,
           24,
@@ -522,68 +555,82 @@ AFRAME.registerComponent('recipe-screen', {
           y = 235 + row * 185;
         this.box(185, y, 1030, 155);
         this.text(recipe.name, 220, y + 52, 29, 650);
-        this.text(`${recipe.time} · Zutaten und Mengen prüfen`, 220, y + 100, 21, 650, '#6e6e73');
-        this.button('Auswählen →', 950, y + 50, 225, 58, () => this.selectRecipe(index));
+        this.text(`${recipe.time} · check ingredients and amounts`, 220, y + 100, 21, 650, '#6e6e73');
+        this.button('Select →', 950, y + 50, 225, 58, () => this.selectRecipe(index));
       });
-      this.button('← Zurück', 35, 737, 190, 62, () => this.go('discover'));
+      this.button('← Back', 35, 737, 190, 62, () => this.go('discover'));
     } else if (this.view === 'ingredients' || this.view === 'missing') {
       const missing = this.view === 'missing';
-      this.text(missing ? 'Welche Zutat fehlt dir?' : recipe.name, 370, 140, 36);
+      this.text(missing ? 'Which ingredient are you missing?' : recipe.name, 370, 140, 36);
       this.box(380, 185, 640, 490);
-      this.text(missing ? 'Zutat auswählen' : 'Zutaten', 420, 239, 29);
+      this.text(missing ? 'Select ingredient' : 'Ingredients', 420, 239, 29);
       if (!missing) this.servingControls(1035, 185);
       recipe.ingredients.forEach((ingredient, i) => {
         if (missing)
           this.button(this.ingredientLabel(ingredient, i), 415, 260 + i * 62, 570, 53, () => {
+            this.heard = '';
             this.missing = i;
             this.go('alternatives');
           });
         else this.text(`• ${this.ingredientLabel(ingredient, i)}`, 425, 300 + i * 57, 26);
       });
-      this.button('← Zurück', 35, 650, 340, 62, () => this.go(missing ? 'cooking' : 'food'));
-      this.button(missing ? 'Weiterkochen →' : 'Kochen starten →', 35, 737, 340, 62, () =>
+      this.button('← Back', 35, 650, 340, 62, () => this.go(missing ? 'cooking' : 'food'));
+      this.button(missing ? 'Continue cooking →' : 'Start cooking →', 35, 737, 340, 62, () =>
         this.go('cooking'),
       );
     } else if (this.view === 'alternatives') {
       const alternatives = this.alternatives();
-      this.text('Alternative Zutaten', 435, 145, 38);
+      this.text('Alternative ingredients', 435, 145, 38);
+      if (this.heard) this.text(`“${this.heard}”`, 435, 182, 21, 600, '#6e6e73');
       this.box(325, 195, 750, 460);
       this.text(
-        `Statt: ${this.ingredientLabel(recipe.ingredients[this.missing], this.missing)}`,
+        `Instead of: ${this.ingredientLabel(recipe.ingredients[this.missing], this.missing)}`,
         365,
         255,
         27,
       );
-      alternatives.forEach((item, i) =>
-        this.button(item, 365, 300 + i * 88, 670, 68, () => {
-          this.substitutions[this.missing] = item;
-          this.go('cooking');
-        }),
-      );
-      this.text('Vorschläge · Verfügbarkeit bitte selbst prüfen', 370, 622, 19);
-      this.button('← Zurück', 35, 737, 190, 62, () => this.go('missing'));
+            alternatives.forEach((item, i) => {
+        const atHome = this.isAtHome(item);
+        this.button(
+          atHome ? `${item}` : item,
+          365,
+          300 + i * 88,
+          670,
+          68,
+          () => {
+            this.substitutions[this.missing] = item;
+            this.go('cooking');
+          },
+          item,
+          atHome ? 'rgba(52,199,89,.35)' : null,
+        );
+      });
+      this.button('← Back', 35, 737, 190, 62, () => this.go('missing'));
     } else {
       this.box(35, 155, 420, 300);
-      this.text('Guten Appetit!', 55, 218, 32);
+      this.text('Enjoy your meal!', 55, 218, 32);
       this.text(recipe.name, 55, 280, 25, 375);
-      this.button('Weitere Rezepte →', 55, 355, 380, 65, () => this.go('food'));
+      this.button('More recipes →', 55, 355, 380, 65, () => this.go('food'));
     }
     this.finishDraw();
   },
+    isAtHome(item) {
+    return /butter/i.test(item);
+  },
   alternatives() {
     const ingredient = recipes[this.recipeIndex].ingredients[this.missing].name;
-    if (/Pasta/.test(ingredient))
-      return ['200 g Vollkornnudeln', '200 g glutenfreie Pasta', '200 g Reisnudeln'];
-    if (/Tomaten/.test(ingredient))
-      return ['400 g passierte Tomaten', '400 g Dosentomaten', '400 g frische Tomaten'];
-    if (/Olivenöl/.test(ingredient)) return ['2 EL Rapsöl', '2 EL Sonnenblumenöl', '2 EL Butter'];
-    if (/Zwiebel/.test(ingredient))
-      return ['2 Schalotten', '2 Frühlingszwiebeln', '½ Stange Lauch'];
-    if (/Knoblauch/.test(ingredient))
-      return ['½ TL Knoblauchpulver', '1 kleine Schalotte', 'Knoblauch weglassen'];
-    if (/Salz/.test(ingredient))
-      return ['Kräuter nach Geschmack', 'Paprikapulver', 'Mit vorhandenen Gewürzen abschmecken'];
-    return ['200 g Brokkoli', '200 g Champignons', '200 g grüne Bohnen'];
+    if (/pasta/i.test(ingredient))
+      return ['200 g whole-wheat noodles', '200 g gluten-free pasta', '200 g rice noodles'];
+    if (/tomato/i.test(ingredient))
+      return ['400 g passata', '400 g canned tomatoes', '400 g fresh tomatoes'];
+    if (/olive oil/i.test(ingredient))
+      return ['2 tbsp canola oil', '2 tbsp sunflower oil', '2 tbsp butter'];
+    if (/onion/i.test(ingredient)) return ['2 shallots', '2 spring onions', '½ leek'];
+    if (/garlic/i.test(ingredient))
+      return ['½ tsp garlic powder', '1 small shallot', 'Leave out the garlic'];
+    if (/salt/i.test(ingredient))
+      return ['Herbs', 'Paprika powder', 'Season with the spices you have'];
+    return ['200 g broccoli', '200 g mushrooms', '200 g green beans'];
   },
   drawDish(x, y, variant) {
     const c = this.ctx;
