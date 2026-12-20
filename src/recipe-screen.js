@@ -1,4 +1,5 @@
-// AI-Assisted 
+/* AI-assisted (OpenAI Codex, 18./19./20.12.2026): entire recipe display, design, input handling, interactivity (adapted) */
+// AI-assisted (Claude, 20.12.2026): translation of all texts to English (adapted)
 import 'aframe';
 import { formatIngredient } from './utils/recipe-quantities.js';
 
@@ -60,9 +61,11 @@ AFRAME.registerComponent('recipe-screen', {
     this.step = 0;
     this.ingredientsOpen = false;
     this.missing = null;
+    // AI-generated (Claude, 19.12.2026): added voice simulation (adapted)
     this.heard = '';
     this.oilDone = false;
     this.voiceTimer = null;
+    // End of AI-generated code
     this.substitutions = {};
     this.canvas = document.createElement('canvas');
     this.canvas.width = 1400;
@@ -123,7 +126,6 @@ AFRAME.registerComponent('recipe-screen', {
   },
   tick() {
     this.resize();
-    // Input-mode creates the gaze cursor asynchronously after scene initialization.
     scene.querySelectorAll('[raycaster]').forEach((el) => {
       if (el.getAttribute('raycaster').objects !== '.recipe-control') {
         el.setAttribute('raycaster', 'objects', '.recipe-control');
@@ -327,7 +329,9 @@ AFRAME.registerComponent('recipe-screen', {
     this.recipeIndex = index;
     this.step = 0;
     this.substitutions = {};
+    // AI-generated (Claude, 19.12.2026): reset voice simulation (unchanged)
     this.oilDone = false;
+    // End of AI-generated code
     this.ingredientsOpen = false;
     this.go('ingredients');
   },
@@ -365,6 +369,7 @@ AFRAME.registerComponent('recipe-screen', {
       'One person more',
     );
   },
+  // AI-generated (Claude, 20.12.2026): stepText() replaces ingredient names in the step text (adapted)
   stepText(recipe) {
     let text = recipe.steps[this.step];
     recipe.ingredients.forEach((ingredient, i) => {
@@ -375,7 +380,7 @@ AFRAME.registerComponent('recipe-screen', {
       text = text.replaceAll(ingredient.name, name);
     });
     return text;
-  },
+  }, // End of AI-generated code
   go(view) {
     this.view = view;
   },
@@ -406,7 +411,9 @@ AFRAME.registerComponent('recipe-screen', {
         '#0066cc',
         '600',
       );
+      // AI-generated (Claude, 20.12.2026): step text with chosen alternative (unchanged)
       this.text(this.stepText(recipe), 63, 151, 27, 1270, '#1d1d1f', '500');
+      // End of AI-generated code
       c.fillStyle = 'rgba(0,122,255,.12)';
       c.beginPath();
       c.roundRect(1160, 93, 175, 6, 3);
@@ -450,7 +457,7 @@ AFRAME.registerComponent('recipe-screen', {
       );
       this.button('Recipes', 35, navY + 78, 330, 52, () => this.go('food'));
 
-      // Simulated voice command in step 3: after 2 s the alternatives appear
+      // AI-generated (Claude, 19.12.2026): voice simulation for missing olive oil (adapted)
       const oil = recipe.ingredients.findIndex((item) => /olive oil/i.test(item.name));
       const wantsOil = this.step === 2 && oil >= 0 && !this.oilDone && !this.substitutions[oil];
       if (wantsOil) {
@@ -466,7 +473,7 @@ AFRAME.registerComponent('recipe-screen', {
             this.draw();
           }, 2000);
         }
-      }
+      } // End of AI-generated code (from Claude)
     } else if (this.view === 'welcome') {
       this.box(310, 170, 780, 470);
       this.text('Welcome!', 510, 270, 46);
@@ -589,6 +596,7 @@ AFRAME.registerComponent('recipe-screen', {
         255,
         27,
       );
+      // AI-generated (Claude, 20.12.2026): green marking of alternatives available at home (adapted)
             alternatives.forEach((item, i) => {
         const atHome = this.isAtHome(item);
         this.button(
@@ -605,6 +613,7 @@ AFRAME.registerComponent('recipe-screen', {
           atHome ? 'rgba(52,199,89,.35)' : null,
         );
       });
+       // End of AI-generated code
       this.button('← Back', 35, 737, 190, 62, () => this.go('missing'));
     } else {
       this.box(35, 155, 420, 300);
@@ -614,9 +623,11 @@ AFRAME.registerComponent('recipe-screen', {
     }
     this.finishDraw();
   },
+  // AI-generated (Claude, 20.12.2026): items that already exist in the kitchen (adapted)
     isAtHome(item) {
     return /butter/i.test(item);
   },
+  // End of AI-generated code
   alternatives() {
     const ingredient = recipes[this.recipeIndex].ingredients[this.missing].name;
     if (/pasta/i.test(ingredient))
@@ -689,13 +700,12 @@ AFRAME.registerComponent('recipe-screen', {
 });
 
 function mountRecipeScreen() {
-  // Gaze input may initialize after the scene's loaded event.
   scene.addEventListener('componentinitialized', (event) => {
     if (['raycaster', 'gaze-cursor'].includes(event.detail.name)) {
       event.target.setAttribute('raycaster', 'objects', '.recipe-control');
     }
   });
-  // Restrict all input devices to the new screen. Kitchen objects keep their original code.
+
   scene.setAttribute('raycaster', 'objects', '.recipe-control');
   scene
     .querySelectorAll('[raycaster]')
@@ -708,3 +718,4 @@ function mountRecipeScreen() {
 }
 if (scene.hasLoaded) mountRecipeScreen();
 else scene.addEventListener('loaded', mountRecipeScreen, { once: true });
+/* End of AI-assisted code */
