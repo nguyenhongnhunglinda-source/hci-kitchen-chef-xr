@@ -5,6 +5,17 @@ Kitchen-Chef XR is an augmented reality application for smart glasses that suppo
 As the user cooks, the recipe is displayed as an interactive hologram, anchored in space next to the workspace. Since a cook’s hands are often dirty or occupied, navigation is entirely hands-free, utilizing the glasses’ gaze and voice recognition features.
 The application offers particular value when ingredients are missing. In such cases, the AI ​​accesses the glasses’ camera, if an ingredient is out of stock, the app displays a list of suitable culinary alternatives. Because the AI ​​agent continuously scans the environment via the camera, it keeps track of the kitchen inventory. It highlights, from the list of alternatives, any substitute ingredient that is already on hand. The user can then simply ask where that specific ingredient is located.
 
+## Base project
+This repository is a fork of the course starter project
+https://github.com/HCI-TUB/hci-intro-a-frame. The base kitchen scene was taken from it.
+Additional kitchen objects were added by us.
+The recipe display was generated with AI (OpenAI Codex, plus later additions by Claude). We specified the requirements and design, reviewed the results, and iterated on them.
+
+## Use of AI
+We used OpenAI Codex and Claude (Anthropic) for parts of the code.
+Which files or parts were AI-generated or modified, what we changed and tested ourselves and how we worked with the tools
+see [AI.md](AI.md).
+AI-generated code is marked with comments in the source files.
 
 ## Run it
 ```bash
