@@ -39,7 +39,7 @@ The base kitchen scene come from the provided course project (this repository is
 
 **Problems we ran into and how we solved them**
 - The interface was first implemented in German -> we had it translated to English.
-- Merge conflicts between our two branches; we resolved them manually.
+- Merge conflicts between our two branches -> we resolved them manually.
   
 ## What we changed, tested, and checked ourselves
 - We tested the full flow in the browser: home screen, recipe selection, step navigation, the simulated voice command, marking an alternative, selecting an alternative and the updated step text.
