@@ -6,8 +6,8 @@ This file documents the use of AI in the prototype.
 
 | Tool | Use in the Project |
 | --- | --- |
-| OpenAI Codex | Assistance with implementing the recipe display and refining its design. An initial recipe display was created manually, then adjusted and given a more modern design with Codex. Codex also added `recipe-quantities.js` to implement the recipe quantity adjustment logic. |
-| Claude (Anthropic) | Added the voice command simulation, the translation of the interface to English (we accidentally implemented the interface in German), and GitHub guidance |
+| OpenAI Codex December 2026| Assistance with implementing the recipe display and refining its design. An initial recipe display was created manually, then adjusted and given a more modern design with Codex. Codex also added `recipe-quantities.js` to implement the recipe quantity adjustment logic. |
+| Claude Sonnet 5.5 (Anthropic) December 2026| Added the voice command simulation, the translation of the interface to English (we accidentally implemented the interface in German), and GitHub guidance |
 | A-Frame / Three.js | Rendering the existing 3D kitchen and the recipe display attached to the camera. |
 | HTML / CSS | Styling the display, controls, and input dialogs. |
 | Vite / npm | Local HTTPS development server and dependency installation. |
@@ -26,6 +26,10 @@ This file documents the use of AI in the prototype.
 
 The base kitchen scene come from the provided course project (this repository is a fork of hci-intro-a-frame). Additional kitchen objects were designed and added by us. 
 
+## What we changed, tested, and checked ourselves
+- We tested the full flow in the browser: home screen, recipe selection, step navigation, the simulated voice command, marking an alternative, selecting an alternative and the updated step text.
+- We reviewed all English texts ourselves.
+
 ## Source Code Labeling
 
 AI-generated files include an `AI-ASSISTED` comment at the beginning, with a reference to this file.
@@ -33,7 +37,7 @@ AI-generated files include an `AI-ASSISTED` comment at the beginning, with a ref
 | File | Scope of AI Assistance |
 | --- | --- |
 | `src/recipe-screen.js`, `src/recipe-screen.css` | (Codex) More modern design, input handling, and interactivity. |
-| `src/recipe-screen.js`| (Claude) voice simulation, alternative screen with green marking, English translation |
+| `src/recipe-screen.js`| (Claude) voice simulation, alternative screen with green marking, English translation, stepText() and isAtHome were added |
 | `src/utils/recipe-quantities.js` | Scaling and formatting ingredient quantities. |
 
 Temporary browser verification scripts were also generated, executed, and subsequently removed by Codex. They are not permanently included in the project.
